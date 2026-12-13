@@ -85,7 +85,7 @@ async function harness(gatewayURL, netRetryConfig) {
   })
   await ctx.plugin(Retry)
   if (netRetryConfig !== null) await ctx.plugin(NetRetry, netRetryConfig)
-  await ctx.plugin(AgentLoop, { agents: [] })
+  await ctx.plugin(AgentLoop)
   return ctx
 }
 

@@ -4,6 +4,7 @@ import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionData from '@deepseek-ai/dsh-session-data-persisted'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as NetRetry from '../lib/index.js'
@@ -11,9 +12,20 @@ import * as NetRetry from '../lib/index.js'
 const FAST = { maxRetries: 2, backoff: { initialDelayMs: 1, maxDelayMs: 1, jitterRatio: 0 } }
 const NETWORK_FAILURE = { message: 'Provider finish_reason: network_error', code: 'PI_AI_ERROR' }
 
+// rc.1 removed sessions.create(); these tests only need append + snapshotEvents.
+// A minimal in-memory double keeps assertions on the recorded event stream intact.
+function makeSession() {
+  const events = []
+  return {
+    append(type, data) { events.push({ type, data }) },
+    snapshotEvents() { return events.slice() },
+  }
+}
+
 async function setup(config = FAST) {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
+  await ctx.plugin(PersistedSessionData)
   await ctx.plugin(SessionStore)
   // dsh 0.2.2-rc.1: AgentRegistry now declares `inject = ["sessionProjections"]`,
   // so the registry (and with it this plugin's own `inject = ["agents"]`)
@@ -22,7 +34,7 @@ async function setup(config = FAST) {
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(NetRetry, config)
-  const session = ctx.sessions.create(SessionId(`decision-${Math.random().toString(36).slice(2)}`))
+  const session = makeSession()
   session.append('turn/start', { turn: 1 })
   session.append('step/start', { turn: 1, step: 1 })
   session.append('request/header', {
@@ -139,11 +151,12 @@ test('an aborted turn signal prevents any durable retry record', async () => {
 test('mode off leaves the waterfall untouched', async () => {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
+  await ctx.plugin(PersistedSessionData)
   await ctx.plugin(SessionStore)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(NetRetry, { mode: 'off' })
-  const session = ctx.sessions.create(SessionId('decision-off'))
+  const session = makeSession()
   session.append('turn/start', { turn: 1 })
   session.append('step/start', { turn: 1, step: 1 })
   session.append('request/header', {
