@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "dsh-llm-net-retry",
-    "description": "Bounded retry for transient gateway network failures the stock policy cannot classify: network_error, EOF, TLS alerts, stream read errors."
+    "description": "Retries transient gateway network failures the stock retry policy cannot classify.",
+    "detail": "detail/DETAIL.en.md"
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "@aiwayds/dsh-llm-net-retry",
   "version": "0.8.2",
-  "description": "dsh plugin: bounded retry for transient gateway network failures the stock retry policy cannot classify (finish_reason: network_error, unexpected EOF, TLS alerts, stream read errors)",
+  "description": "Retries transient gateway network failures the stock retry policy cannot classify.",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -28,7 +28,10 @@
     "cordis.patch.yml",
     "src",
     "icon.svg",
-    "locale/*.json"
+    "locale/*.json",
+    "README.md",
+    "README.en.md",
+    "detail"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
