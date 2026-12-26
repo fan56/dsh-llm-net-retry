@@ -6,7 +6,6 @@
   **A retry safety net for dsh: transient network failures that gateways report in non-standard wordings are not recognized by the stock retry policy, so the whole turn hard-fails — this plugin picks them up and retries them.**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-llm-net-retry.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-llm-net-retry)
-  [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fan56/dsh-llm-net-retry/blob/main/LICENSE)
   [![requires dsh](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.1-2A7BFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
 
   [简体中文](README.md)
@@ -99,4 +98,4 @@ code guard, the event schema and the backoff math are in the
 
 ---
 
-*License: MIT.*
+Licensed under the [Apache 2.0-NC License](./LICENSE) (identifier: LicenseRef-Apache-2.0-NC; NC = No Claude, not Non-Commercial). Source-available, not OSI-approved open source. The license text comes from [try-works/apachenc](https://github.com/try-works/apachenc) with its optional automated-agent notice removed. Copyright 2026 fan56.

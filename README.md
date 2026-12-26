@@ -6,7 +6,6 @@
   **dsh 的网络失败重试安全网：网关用非标准措辞上报的瞬时网络失败，原生重试策略不认、整个 turn 硬失败——本插件把它们接住重试。**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-llm-net-retry.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-llm-net-retry)
-  [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/fan56/dsh-llm-net-retry/blob/main/LICENSE)
   [![requires dsh](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.1-2A7BFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
 
   [English](README.en.md)
@@ -85,4 +84,4 @@ settings 命名空间；旧会话日志里已写入的 `llm/retry` 事件保留�
 
 ---
 
-*License: MIT.*
+本项目基于 [Apache 2.0-NC 许可证](./LICENSE) 发布（标识：LicenseRef-Apache-2.0-NC；NC 指 No Claude，不是 Non-Commercial）。该许可证为 source-available 许可，不是 OSI 认可的开源许可证。许可证文本取自 [try-works/apachenc](https://github.com/try-works/apachenc)，仅删去了其中可选的自动化代理提示段。Copyright 2026 fan56。
