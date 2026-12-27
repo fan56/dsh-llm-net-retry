@@ -1,6 +1,6 @@
 {
   "name": "@aiwayds/dsh-llm-net-retry",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Retries transient gateway network failures the stock retry policy cannot classify.",
   "type": "module",
   "main": "lib/index.js",
@@ -41,10 +41,10 @@
     "smoke": "node scripts/smoke-boot.mjs"
   },
   "peerDependencies": {
-    "@deepseek-ai/schemastery": "^3.20.0",
-    "@deepseek-ai/dsh-agent": ">=0.3.0-rc.1 <0.4.0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0",
-    "@deepseek-ai/dsh-session": ">=0.3.0-rc.1 <0.4.0"
+    "@deepseek-ai/schemastery": "^3.21.0",
+    "@deepseek-ai/dsh-agent": ">=0.4.0-rc.1 <0.5.0",
+    "@deepseek-ai/dsh-llm": ">=0.4.0-rc.1 <0.5.0",
+    "@deepseek-ai/dsh-session": ">=0.4.0-rc.1 <0.5.0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/schemastery": {
@@ -61,28 +61,28 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/schemastery": "3.20.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-agent-loop": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-agent-loop-testkit": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-brand": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm-pi-ai": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm-retry": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-session": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.2",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/schemastery": "3.21.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-agent-loop": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-agent-loop-testkit": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-brand": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm-retry": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session-projection": "0.4.0-rc.1",
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
-    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-fs-local": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-session-data": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-session-persistence": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-working-directory-context": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.2"
+    "@deepseek-ai/dsh-session-store": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-fs-local": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session-data": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-working-directory": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session-persistence": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-working-directory-context": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session-data-persisted": "0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {

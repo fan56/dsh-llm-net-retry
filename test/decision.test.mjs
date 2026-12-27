@@ -46,12 +46,12 @@ async function setup(config = FAST) {
 }
 
 function dispatch(ctx, agent, failure, next) {
-  return ctx.waterfall('agent/request-error', {
+  return ctx.waterfall('agent/request-finish', {
     agent,
     turn: 1,
     step: 1,
-    provider: 'mock',
-    failure,
+    config: { provider: 'mock', model: 'mock' },
+    reason: { kind: 'error', failure },
     retryPolicy: undefined,
     signal: new AbortController().signal,
   }, next ?? (() => Promise.resolve(undefined)))
@@ -131,12 +131,12 @@ test('an aborted turn signal prevents any durable retry record', async () => {
   try {
     const controller = new AbortController()
     controller.abort()
-    const decision = await ctx.waterfall('agent/request-error', {
+    const decision = await ctx.waterfall('agent/request-finish', {
       agent,
       turn: 1,
       step: 1,
-      provider: 'mock',
-      failure: NETWORK_FAILURE,
+      config: { provider: 'mock', model: 'mock' },
+      reason: { kind: 'error', failure: NETWORK_FAILURE },
       retryPolicy: undefined,
       signal: controller.signal,
     }, () => Promise.resolve(undefined))
