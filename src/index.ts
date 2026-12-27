@@ -2,7 +2,7 @@
  * dsh-llm-net-retry — bounded retry for gateway network failures the stock
  * retry policy cannot classify.
  *
- * Sits at the END of the `agent/request-error` waterfall: it first lets the
+ * Sits at the END of the `agent/request-finish` waterfall: it first lets the
  * provider's policy executors (dsh-llm-retry) decide, and only when every one
  * of them declined (`next()` resolved undefined) AND the failure names a
  * leaked network variant outside the stock taxonomy (message pattern + code
@@ -17,7 +17,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Context, Events } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import type { Agent, RequestErrorAction } from '@deepseek-ai/dsh-agent'
+import type { Agent, RequestFinishAction } from '@deepseek-ai/dsh-agent'
 import type { LlmFailure } from '@deepseek-ai/dsh-llm'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import { isLeakedNetworkFailure } from './match.ts'
@@ -150,11 +150,11 @@ export interface RetryInternals {
 }
 
 type DownstreamOutcome =
-  | { readonly type: 'decision'; readonly decision: RequestErrorAction }
+  | { readonly type: 'decision'; readonly decision: RequestFinishAction }
   | { readonly type: 'error'; readonly error: unknown }
 
 async function settleDownstream(
-  next: () => Promise<RequestErrorAction>,
+  next: () => Promise<RequestFinishAction>,
 ): Promise<DownstreamOutcome> {
   try {
     return { type: 'decision', decision: await next() }
@@ -179,7 +179,7 @@ function cancellableDelay(delayMs: number, signal: AbortSignal): Promise<boolean
 }
 
 /**
- * Install the trailing network-failure safety net on the request-error
+ * Install the trailing network-failure safety net on the request-finish
  * waterfall.
  * @param ctx - plugin context that owns the listener and active waits.
  * @param config - plugin configuration; omission selects defaults.
@@ -191,9 +191,9 @@ export function apply(ctx: Context, config: Config = {}, internals: RetryInterna
   const random = internals.random ?? Math.random
   const policyKey = netRetryPolicyKey(policy)
   const lifetime = new AbortController()
-  const active = new Set<Promise<RequestErrorAction>>()
+  const active = new Set<Promise<RequestFinishAction>>()
 
-  function track(operation: Promise<RequestErrorAction>): Promise<RequestErrorAction> {
+  function track(operation: Promise<RequestFinishAction>): Promise<RequestFinishAction> {
     const tracked = operation.finally(() => active.delete(tracked))
     active.add(tracked)
     return tracked
@@ -209,7 +209,7 @@ export function apply(ctx: Context, config: Config = {}, internals: RetryInterna
     retryId: RetryId,
     delayMs: number,
     signal: AbortSignal,
-  ): Promise<RequestErrorAction> {
+  ): Promise<RequestFinishAction> {
     const fusedSignal = AbortSignal.any([signal, lifetime.signal])
     if (fusedSignal.aborted) return
     const eventData: LlmRetryEventData = {
@@ -232,12 +232,15 @@ export function apply(ctx: Context, config: Config = {}, internals: RetryInterna
   }
 
   async function recover(
-    { agent, turn, step, provider, failure, signal }: Parameters<Events['agent/request-error']>[0],
-    next: () => Promise<RequestErrorAction>,
-  ): Promise<RequestErrorAction> {
+    { agent, turn, step, config: callConfig, reason, signal }: Parameters<Events['agent/request-finish']>[0],
+    next: () => Promise<RequestFinishAction>,
+  ): Promise<RequestFinishAction> {
     // The provider's own policy executors decide first; this net only acts
     // when the whole waterfall declined (decision undefined). If a downstream
     // listener threw, log and fall through to the net rather than masking it.
+    if (reason.kind !== 'error' && reason.kind !== 'aborted') return next()
+    const provider = callConfig.provider
+    const failure = reason.failure
     const downstream = await settleDownstream(next)
     if (downstream.type === 'error') {
       ctx.logger.warn(
@@ -273,14 +276,14 @@ export function apply(ctx: Context, config: Config = {}, internals: RetryInterna
     return backoff(agent, turn, step, failure, provider, retry, retryId, delayMs, signal)
   }
 
-  const disposeListener = ctx.on('agent/request-error', (
+  const disposeListener = ctx.on('agent/request-finish', (
     payload,
-    next: () => Promise<RequestErrorAction>,
+    next: () => Promise<RequestFinishAction>,
   ) => {
     // A waterfall may have captured this callback before its registration was
     // removed. Lifetime cancellation must prevent that stale callback from
     // scheduling a retry after disposal.
-    if (lifetime.signal.aborted) return Promise.resolve<RequestErrorAction>(undefined)
+    if (lifetime.signal.aborted) return Promise.resolve<RequestFinishAction>(undefined)
     return track(recover(payload, next))
   })
 

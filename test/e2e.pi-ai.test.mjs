@@ -111,10 +111,11 @@ test('e2e: retries two gateway network_error finishes and completes the turn', a
   const gateway = await startGateway(2)
   const ctx = await harness(gateway.url, { maxRetries: 3, backoff: { initialDelayMs: 5, maxDelayMs: 5, jitterRatio: 0 } })
   try {
-    const agent = await ctx.agentLoop.create(SessionId('e2e-net-retry'), {
+    const handle = await ctx.agents.create({ sessionId: SessionId('e2e-net-retry'), agentOptions: {
       provider: 'mockgw',
       model: 'ox-alpha-free',
-    })
+    } })
+    const agent = handle.agent
     await sendAndWait(agent)
 
     assert.equal(gateway.requestCount, 3, 'two failures plus the successful third request')
@@ -143,10 +144,11 @@ test('e2e: retries a relay-echoed unexpected EOF finish and completes the turn',
   const gateway = await startGateway(1, UNEXPECTED_EOF_CHUNK)
   const ctx = await harness(gateway.url, { maxRetries: 2, backoff: { initialDelayMs: 5, maxDelayMs: 5, jitterRatio: 0 } })
   try {
-    const agent = await ctx.agentLoop.create(SessionId('e2e-net-retry-eof'), {
+    const handle = await ctx.agents.create({ sessionId: SessionId('e2e-net-retry-eof'), agentOptions: {
       provider: 'mockgw',
       model: 'ox-alpha-free',
-    })
+    } })
+    const agent = handle.agent
     await sendAndWait(agent)
 
     assert.equal(gateway.requestCount, 2, 'one failure plus the successful retry')
@@ -166,10 +168,11 @@ test('e2e negative control: without the plugin the first network_error fails the
   const gateway = await startGateway(1)
   const ctx = await harness(gateway.url, null)
   try {
-    const agent = await ctx.agentLoop.create(SessionId('e2e-net-retry-off'), {
+    const handle = await ctx.agents.create({ sessionId: SessionId('e2e-net-retry-off'), agentOptions: {
       provider: 'mockgw',
       model: 'ox-alpha-free',
-    })
+    } })
+    const agent = handle.agent
     await sendAndWait(agent)
 
     assert.equal(gateway.requestCount, 1, 'the stock policy does not retry the misclassified failure')
